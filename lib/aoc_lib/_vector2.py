@@ -29,10 +29,12 @@ class Vector2:
 
     @property
     def clock(self) -> "Vector2":
+        """Rotate clockwise. Friendly reminder this is backwards because UP is -1 in our world"""
         return Vector2(-self.y, self.x)
 
     @property
     def counter(self) -> "Vector2":
+        """Rotate counter-clockwise. Friendly reminder this is backwards because UP is -1 in our world"""
         return Vector2(self.y, -self.x)
 
     def directions(self) -> Generator["Vector2", None, None]:
