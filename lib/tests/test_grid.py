@@ -1,7 +1,7 @@
 import os
 from unittest import TestCase
 
-from aoc_lib import IntGrid, Vector2, StrGrid
+from aoc_lib import IntGrid, Matrix, StrGrid, Vector2
 
 
 class TestStrGrid(TestCase):
@@ -201,3 +201,11 @@ class TestIntGrid(TestCase):
         grid = IntGrid.from_file(os.path.join(
             os.path.dirname(__file__), "grid.txt"))
         self.assertEqual(grid, self.grid)
+
+
+class TestMatrix(TestCase):
+    def test_str(self) -> None:
+        self.assertEqual(str(Matrix([
+            [-1, 0, 1],
+            [0, 0, 1111],
+        ])), " -1 0    1\n  0 0 1111")

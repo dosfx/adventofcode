@@ -1,9 +1,9 @@
 import re
-from typing import Any, Generator, Generic, Iterable, TypeVar, cast, overload
+from typing import Generator, Generic, Iterable, TypeVar
 
 from aoc_lib._vector2 import Vector2
 
-T = TypeVar("T", int, str)
+T = TypeVar("T", int, str, float)
 
 
 class BaseGrid(Generic[T]):
@@ -129,3 +129,43 @@ class IntGrid(BaseGrid[int]):
     def from_file(path: str, sep: str | None = None) -> "IntGrid":
         grid = StrGrid.from_file(path, sep)
         return IntGrid.from_str(grid)
+
+
+class Matrix(BaseGrid[float]):
+    def __str__(self) -> str:
+        lines = ["" for _ in range(self.height)]
+        for x in range(self.width):
+            w = max([len(str(self.at(x, y))) for y in range(self.height)])
+            for y in range(self.height):
+                lines[y] += str(self.at(x, y)).rjust(w + 1)
+        return "\n".join(lines)
+
+    def forward_elimination(self) -> None:
+        y = 0
+        x = 0
+        while x < self.width and y < self.height:
+            y_max = y
+            # find biggest pivot row
+            for yy in range(y, self.height):
+                if abs(self.at(x, y_max)) < abs(self.at(x, yy)):
+                    y_max = yy
+            # move to next column
+            if self.at(x, y_max) == 0:
+                x += 1
+                continue
+            # and swap with current
+            for xx in range(self.width):
+                temp = self.at(xx, y_max)
+                self.set(xx, y_max, self.at(xx, y))
+                self.set(xx, y, temp)
+            # now make it all 0 below the pivot
+            for yy in range(y + 1, self.height):
+                # scalar to make the pivot cell equal the leftmost cell of each row
+                # so we can subtract it to 0
+                f = self.at(x, yy) / self.at(x, y)
+                self.set(x, yy, 0)
+                # apply to the rest of the row
+                for xx in range(x + 1, self.width):
+                    self.set(xx, yy, self.at(xx, yy) - (f * self.at(xx, y)))
+            x += 1
+            y += 1
